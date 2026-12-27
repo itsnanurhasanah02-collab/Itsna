@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Waris Islam</title>
+<meta name="claude:search" content="Kalkulator waris Islam (faraidh) berbahasa Indonesia. Pengguna mengisi harta dan ahli waris inti, lalu melihat bagian masing-masing beserta alasannya.">
+<style>
+:root{color-scheme:light;--bg:#eef4f1;--card:#fff;--ink:#14302a;--mute:#52685f;--line:#c4d6ce;--accent:#0f6b52;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1f1a;--card:#172c25;--ink:#e6f1ec;--mute:#9db5ab;--line:#31493f;--accent:#6fd0ad;--on:#0b1c16}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1f1a;--card:#172c25;--ink:#e6f1ec;--mute:#9db5ab;--line:#31493f;--accent:#6fd0ad;--on:#0b1c16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:36rem;margin:auto;padding:1.5rem 1rem}
+h1,h2{font-family:Georgia,serif;line-height:1.2}
+label{display:block;margin:.8rem 0 .2rem}
+input,select{width:100%;padding:.6rem;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+input[type=checkbox]{width:auto;margin-right:.5rem}
+button{width:100%;margin-top:1.2rem;padding:.8rem;font:inherit;font-weight:700;background:var(--accent);color:var(--on);border:0;border-radius:6px;cursor:pointer}
+.r{background:var(--card);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.6rem 0}
+.r b{font-size:1.15rem}
+small,.m{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Kalkulator Waris Islam</h1>
+<p class="m">Untuk ahli waris inti: suami atau istri, ayah, ibu, dan anak.</p>
+
+<label for="g">Yang meninggal</label>
+<select id="g"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+<label for="h">Harta milik almarhum/almarhumah (Rp), harta bersama sudah dipisahkan</label>
+<input id="h" type="number" min="0" inputmode="numeric">
+<label for="j">Biaya pengurusan jenazah (Rp)</label>
+<input id="j" type="number" min="0" value="0">
+<label for="u">Utang (Rp)</label>
+<input id="u" type="number" min="0" value="0">
+<label for="w">Wasiat untuk bukan ahli waris (Rp)</label>
+<input id="w" type="number" min="0" value="0">
+
+<label for="p" id="pl">Jumlah istri</label>
+<input id="p" type="number" min="0" max="4" value="0">
+<label><input type="checkbox" id="a">Ayah masih hidup</label>
+<label><input type="checkbox" id="i">Ibu masih hidup</label>
+<label for="s">Jumlah anak laki-laki</label>
+<input id="s" type="number" min="0" max="30" value="0">
+<label for="d">Jumlah anak perempuan</label>
+<input id="d" type="number" min="0" max="30" value="0">
+<label><input type="checkbox" id="x">Ada kerabat lain: saudara, kakek, nenek, cucu, paman, atau keponakan</label>
+
+<button id="go">Hitung warisan</button>
+<div id="out" aria-live="polite"></div>
+<p><small>Alat bantu belajar, bukan fatwa atau putusan pengadilan. Periksakan hasilnya kepada ustadz/ustadzah atau ahli faraidh. Agama dan penghalang waris tidak diperiksa di sini.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const F=(n,d=1)=>{const g=gcd(n,d)||1;return[n/g,d/g]};
+const add=(a,b)=>F(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const sub=(a,b)=>add(a,[-b[0],b[1]]);
+const mul=(a,b)=>F(a[0]*b[0],a[1]*b[1]);
+const div=(a,b)=>F(a[0]*b[1],a[1]*b[0]);
+const rp=v=>'Rp'+Math.round(v).toLocaleString('id-ID');
+$('g').onchange=()=>{const l=$('g').value==='L';$('pl').textContent=l?'Jumlah istri':'Suami masih hidup (isi 1 atau 0)';$('p').max=l?4:1;$('p').value=0};
+document.querySelector('main').addEventListener('input',()=>$('out').textContent='');
+
+$('go').onclick=()=>{
+const out=$('out'),say=t=>out.innerHTML='<p class="r">'+t+'</p>';
+const L=$('g').value==='L';
+const [h,j,u,w,p,s,d]=['h','j','u','w','p','s','d'].map(k=>Number($(k).value));
+if($('x').checked)return say('Versi ini belum bisa menghitung jika ada kerabat lain, karena bagian mereka bisa mengubah hasil. Silakan konsultasikan kepada ahli faraidh.');
+if([h,j,u,w,p,s,d].some(v=>v<0)||![p,s,d].every(Number.isInteger)||p>(L?4:1)||s>30||d>30)return say('Periksa lagi angka yang diisi. Istri paling banyak 4, suami 1, anak paling banyak 30.');
+const net=Math.max(0,h-j-u),was=Math.min(w,net/3),T=net-was;
+if(T<=0)return say('Tidak ada harta yang bisa dibagikan. Isi harta, atau periksa biaya dan utang.');
+const ay=$('a').checked,ib=$('i').checked,anak=s+d>0;
+const H=[];
+const put=(nama,n,f,why)=>{const o={nama,n,f,why};H.push(o);return o};
+let sp=null;
+if(p){sp=L?put('Istri',p,F(1,anak?8:4),anak?'1/8 karena ada anak':'1/4 karena tidak ada anak'):put('Suami',1,F(1,anak?4:2),anak?'1/4 karena ada anak':'1/2 karena tidak ada anak')}
+if(ib){if(anak)put('Ibu',1,F(1,6),'1/6 karena ada anak');
+else if(ay&&sp)put('Ibu',1,mul(sub(F(1),sp.f),F(1,3)),'1/3 dari sisa setelah suami/istri (gharrawain)');
+else put('Ibu',1,F(1,3),'1/3 karena tidak ada anak')}
+let bapak=null;
+if(ay&&anak)bapak=put('Ayah',1,F(1,6),'1/6 karena ada anak');
+if(!s&&d)put('Anak perempuan',d,d===1?F(1,2):F(2,3),d===1?'1/2 karena anak perempuan tunggal':'2/3 dibagi rata');
+let total=H.reduce((t,o)=>add(t,o.f),F(0));
+let sisa=sub(F(1),total),note='';
+if(sisa[0]<0){H.forEach(o=>o.f=div(o.f,total));note="Terjadi 'aul: total bagian lebih dari harta, sehingga semua bagian dikurangi secara sebanding."}
+else if(sisa[0]>0){
+if(s){const k=2*s+d;put('Anak laki-laki',s,mul(sisa,F(2*s,k)),'ashabah (sisa), laki-laki 2 bagian');if(d)put('Anak perempuan',d,mul(sisa,F(d,k)),'ashabah bersama anak laki-laki, 1 bagian')}
+else if(ay){if(bapak){bapak.f=add(bapak.f,sisa);bapak.why='1/6 ditambah sisa sebagai ashabah'}else put('Ayah',1,sisa,'seluruh sisa sebagai ashabah')}
+else{const R=H.filter(o=>o!==sp);
+if(R.length){const jml=R.reduce((t,o)=>add(t,o.f),F(0)),ruang=sp?sub(F(1),sp.f):F(1);R.forEach(o=>o.f=mul(div(o.f,jml),ruang));note='Terjadi radd: sisa harta dikembalikan kepada ahli waris selain suami/istri (pendapat mayoritas ulama). Praktik di pengadilan bisa berbeda.'}
+else note='Ada sisa '+rp(T*sisa[0]/sisa[1])+' tanpa penerima di data ini. Tanyakan kepada ahli faraidh (kerabat jauh atau baitul mal).'}}
+if(!H.length)return say('Belum ada ahli waris yang dipilih.');
+out.innerHTML='<h2>Hasil pembagian</h2><p>Harta yang dibagi: <strong>'+rp(T)+'</strong>'+(w>was?' (wasiat dibatasi 1/3)':'')+'</p>'+H.map(o=>{const v=T*o.f[0]/o.f[1];return '<div class="r">'+o.nama+(o.n>1?' ('+o.n+' orang)':'')+': '+o.f.join('/')+'<br><b>'+rp(v)+'</b>'+(o.n>1?' <span class="m">('+rp(v/o.n)+' per orang)</span>':'')+'<br><small>'+o.why+'</small></div>'}).join('')+(note?'<p>'+note+'</p>':'');
+};
+</script>
+</body>
+</html>
